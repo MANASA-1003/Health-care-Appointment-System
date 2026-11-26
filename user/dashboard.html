@@ -1,91 +1,91 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard | HealthCare+</title>
+    <link rel="stylesheet" href="../css/style.css">
 
-    <title>User Dashboard</title>
+    <style>
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
 
-    <link rel="stylesheet"
-          href="../css/style.css">
+        .dashboard-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.08);
+        }
 
+        .dashboard-card h3 {
+            color: #0d6efd;
+            margin-bottom: 12px;
+        }
+
+        .dashboard-card a {
+            display: inline-block;
+            margin-top: 12px;
+        }
+
+        .welcome-box {
+            background: linear-gradient(135deg, #e7f2ff, #ffffff);
+            padding: 30px;
+            border-radius: 12px;
+        }
+    </style>
 </head>
 
-<body onload="loadUserName()">
+<body>
 
 <div class="dashboard">
 
     <aside class="sidebar">
-
         <h2>HealthCare+</h2>
 
-        <a href="dashboard.html">
-            🏠 Dashboard
-        </a>
-
-        <a href="doctors.html">
-            👨‍⚕️ Doctors
-        </a>
-
-        <a href="book.html">
-            📅 Book Appointment
-        </a>
-
-        <a href="appointments.html">
-            📋 My Appointments
-        </a>
-
-        <a href="feedback.html">
-            ⭐ Feedback
-        </a>
-
-        <a href="#"
-           onclick="logout()">
-            🚪 Logout
-        </a>
-
+        <a href="dashboard.html">🏠 Dashboard</a>
+        <a href="doctors.html">👨‍⚕️ Doctors</a>
+        <a href="book.html">📅 Book Appointment</a>
+        <a href="appointments.html">📋 My Appointments</a>
+        <a href="feedback.html">⭐ Feedback</a>
+        <a href="../index.html" onclick="logout()">🚪 Logout</a>
     </aside>
-
 
     <main class="main-content">
 
-        <h1>
-            Welcome,
-            <span id="userName"></span>!
-        </h1>
+        <div class="welcome-box">
+            <h1>Welcome, <span id="userName">Patient</span>!</h1>
+            <p>Manage your healthcare appointments in one place.</p>
+        </div>
 
-        <p>
-            Manage your healthcare appointments easily.
-        </p>
+        <div class="dashboard-cards">
 
-
-        <div class="cards">
-
-            <div class="card">
-
-                <h3>Doctors</h3>
-
-                <p>10+</p>
-
+            <div class="dashboard-card">
+                <h3>👨‍⚕️ Find Doctors</h3>
+                <p>Explore available doctors and their specializations.</p>
+                <a href="doctors.html">View Doctors</a>
             </div>
 
-
-            <div class="card">
-
-                <h3>Appointments</h3>
-
-                <p>📅</p>
-
+            <div class="dashboard-card">
+                <h3>📅 Book Appointment</h3>
+                <p>Choose a doctor and submit an appointment request.</p>
+                <a href="book.html">Book Now</a>
             </div>
 
+            <div class="dashboard-card">
+                <h3>📋 My Appointments</h3>
+                <p>Track your bookings and approval status.</p>
+                <a href="appointments.html">View Appointments</a>
+                <p>Total: <strong id="appointmentCount">0</strong></p>
+            </div>
 
-            <div class="card">
-
-                <h3>Healthcare</h3>
-
-                <p>❤️</p>
-
+            <div class="dashboard-card">
+                <h3>⭐ Feedback</h3>
+                <p>Share your experience with our healthcare service.</p>
+                <a href="feedback.html">Give Feedback</a>
             </div>
 
         </div>
@@ -94,11 +94,214 @@
 
 </div>
 
+<script src="../js/auth.js"></script>
+
+<script>
+    let user = null;
+
+    try {
+        user = JSON.parse(localStorage.getItem("loggedInUser") || "null");
+    } catch (error) {
+        user = null;
+    }
+
+    if (!user || user.role !== "user") {
+        alert("Please log in as a user.");
+        window.location.href = "../login.html";
+    } else {
+        document.getElementById("userName").textContent =
+            user.name || user.username || "Patient";
+
+        let appointments = [];
+
+        try {
+            appointments = JSON.parse(
+                localStorage.getItem("healthcareAppointments") || "[]"
+            );
+        } catch (error) {
+            appointments = [];
+        }
+
+        if (!Array.isArray(appointments)) {
+            appointments = [];
+        }
+
+        const email = String(user.email || "").toLowerCase();
+        const name = String(user.name || user.username || "").toLowerCase();
+
+        const myAppointments = appointments.filter(appointment => {
+            const appointmentEmail = String(
+                appointment.patientEmail || appointment.email || ""
+            ).toLowerCase();
+
+            const appointmentName = String(
+                appointment.patientName || appointment.user || ""
+            ).toLowerCase();
+
+            if (email && appointmentEmail) {
+                return email === appointmentEmail;
+            }
+
+            return name !== "" && name === appointmentName;
+        });
+
+        document.getElementById("appointmentCount").textContent =
+            myAppointments.length;
+    }
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard | HealthCare+</title>
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.08);
+        }
+
+        .dashboard-card h3 {
+            color: #0d6efd;
+            margin-bottom: 12px;
+        }
+
+        .dashboard-card a {
+            display: inline-block;
+            margin-top: 12px;
+        }
+
+        .welcome-box {
+            background: linear-gradient(135deg, #e7f2ff, #ffffff);
+            padding: 30px;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <h2>HealthCare+</h2>
+
+        <a href="dashboard.html">🏠 Dashboard</a>
+        <a href="doctors.html">👨‍⚕️ Doctors</a>
+        <a href="book.html">📅 Book Appointment</a>
+        <a href="appointments.html">📋 My Appointments</a>
+        <a href="feedback.html">⭐ Feedback</a>
+        <a href="../index.html" onclick="logout()">🚪 Logout</a>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="welcome-box">
+            <h1>Welcome, <span id="userName">Patient</span>!</h1>
+            <p>Manage your healthcare appointments in one place.</p>
+        </div>
+
+        <div class="dashboard-cards">
+
+            <div class="dashboard-card">
+                <h3>👨‍⚕️ Find Doctors</h3>
+                <p>Explore available doctors and their specializations.</p>
+                <a href="doctors.html">View Doctors</a>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>📅 Book Appointment</h3>
+                <p>Choose a doctor and submit an appointment request.</p>
+                <a href="book.html">Book Now</a>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>📋 My Appointments</h3>
+                <p>Track your bookings and approval status.</p>
+                <a href="appointments.html">View Appointments</a>
+                <p>Total: <strong id="appointmentCount">0</strong></p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>⭐ Feedback</h3>
+                <p>Share your experience with our healthcare service.</p>
+                <a href="feedback.html">Give Feedback</a>
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
 
 <script src="../js/auth.js"></script>
 
-<script src="../js/user.js"></script>
+<script>
+    let user = null;
+
+    try {
+        user = JSON.parse(localStorage.getItem("loggedInUser") || "null");
+    } catch (error) {
+        user = null;
+    }
+
+    if (!user || user.role !== "user") {
+        alert("Please log in as a user.");
+        window.location.href = "../login.html";
+    } else {
+        document.getElementById("userName").textContent =
+            user.name || user.username || "Patient";
+
+        let appointments = [];
+
+        try {
+            appointments = JSON.parse(
+                localStorage.getItem("healthcareAppointments") || "[]"
+            );
+        } catch (error) {
+            appointments = [];
+        }
+
+        if (!Array.isArray(appointments)) {
+            appointments = [];
+        }
+
+        const email = String(user.email || "").toLowerCase();
+        const name = String(user.name || user.username || "").toLowerCase();
+
+        const myAppointments = appointments.filter(appointment => {
+            const appointmentEmail = String(
+                appointment.patientEmail || appointment.email || ""
+            ).toLowerCase();
+
+            const appointmentName = String(
+                appointment.patientName || appointment.user || ""
+            ).toLowerCase();
+
+            if (email && appointmentEmail) {
+                return email === appointmentEmail;
+            }
+
+            return name !== "" && name === appointmentName;
+        });
+
+        document.getElementById("appointmentCount").textContent =
+            myAppointments.length;
+    }
+</script>
 
 </body>
-
 </html>

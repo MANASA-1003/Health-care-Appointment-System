@@ -1,524 +1,1152 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta charset="UTF-8">
+<title>Manage Doctors | HealthCare+</title>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
 
-    <title>Manage Doctors | HealthCare+</title>
+body {
+    background: #f3f7fc;
+    color: #263449;
+}
 
-    <link rel="stylesheet" href="../css/style.css">
+/* HEADER */
 
+.header {
+    background: linear-gradient(135deg, #0755c9, #1685e8);
+    color: white;
+    padding: 20px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.logo span {
+    color: #a7f3d0;
+}
+
+.header nav {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.header nav a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.header nav a:hover {
+    color: #a7f3d0;
+}
+
+/* MAIN CONTAINER */
+
+.container {
+    width: 92%;
+    max-width: 1250px;
+    margin: 35px auto;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    font-size: 30px;
+    color: #173b68;
+    margin-bottom: 8px;
+}
+
+.page-heading p {
+    color: #718096;
+    line-height: 1.6;
+}
+
+button {
+    border: none;
+    border-radius: 8px;
+    padding: 11px 16px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+button:hover {
+    opacity: 0.88;
+    transform: translateY(-1px);
+}
+
+.add-button {
+    background: #087f5b;
+    color: white;
+    font-size: 14px;
+}
+
+/* STATISTICS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    background: white;
+    padding: 22px;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px #193b650c;
+    border: 1px solid #e5edf7;
+}
+
+.stat-card p {
+    color: #718096;
+    margin-bottom: 10px;
+}
+
+.stat-card h2 {
+    font-size: 30px;
+    color: #0866d8;
+}
+
+/* FILTERS */
+
+.filter-section {
+    background: white;
+    padding: 20px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 15px;
+    box-shadow: 0 4px 15px #193b650c;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d5deea;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    background: white;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #1685e8;
+    box-shadow: 0 0 0 3px #1685e81c;
+}
+
+/* DOCTOR CARDS */
+
+.doctor-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 23px;
+}
+
+.doctor-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid #e5edf7;
+    box-shadow: 0 5px 20px #193b650d;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.doctor-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px #193b6517;
+}
+
+.card-top {
+    background: linear-gradient(135deg, #e1f1ff, #effaf7);
+    padding: 25px 15px 18px;
+    text-align: center;
+}
+
+.doctor-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid white;
+    box-shadow: 0 3px 12px #193b6520;
+    background: white;
+}
+
+.avatar-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    font-size: 35px;
+    font-weight: bold;
+    color: #0755c9;
+    background: #d6eaff;
+}
+
+.doctor-name {
+    font-size: 19px;
+    color: #173b68;
+    margin-top: 13px;
+    overflow-wrap: anywhere;
+}
+
+.specialization {
+    display: inline-block;
+    background: #dcecff;
+    color: #0755c9;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-top: 9px;
+    font-weight: bold;
+}
+
+.card-body {
+    padding: 20px;
+}
+
+.doctor-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid #edf1f7;
+    font-size: 14px;
+}
+
+.doctor-info span:first-child {
+    color: #718096;
+}
+
+.doctor-info span:last-child {
+    font-weight: bold;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.fee {
+    color: #087f5b;
+    font-size: 18px;
+}
+
+.card-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.card-actions button {
+    flex: 1;
+    font-size: 13px;
+}
+
+.edit-button {
+    background: #e3efff;
+    color: #0755c9;
+}
+
+.delete-button {
+    background: #ffebeb;
+    color: #c62828;
+}
+
+/* EMPTY MESSAGE */
+
+.empty-message {
+    background: white;
+    border-radius: 14px;
+    text-align: center;
+    padding: 45px 20px;
+    color: #718096;
+    grid-column: 1 / -1;
+}
+
+.empty-message h3 {
+    margin-bottom: 10px;
+    color: #173b68;
+}
+
+/* FORM MODAL */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: #10213b99;
+    padding: 20px;
+    overflow-y: auto;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    background: white;
+    width: 100%;
+    max-width: 650px;
+    border-radius: 16px;
+    padding: 28px;
+    margin: auto;
+}
+
+.modal-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 23px;
+    gap: 10px;
+}
+
+.modal-heading h2 {
+    color: #173b68;
+}
+
+.close-button {
+    background: #edf2f7;
+    color: #333;
+    font-size: 20px;
+    padding: 6px 12px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    font-size: 13px;
+    margin-bottom: 8px;
+    color: #34445c;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.save-button {
+    background: #087f5b;
+    color: white;
+}
+
+.cancel-button {
+    background: #e9eef5;
+    color: #34445c;
+}
+
+.help-text {
+    display: block;
+    color: #718096;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+/* FOOTER */
+
+.footer {
+    text-align: center;
+    padding: 25px;
+    color: #718096;
+    margin-top: 40px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 950px) {
+    .doctor-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .doctor-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-section {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full-width {
+        grid-column: auto;
+    }
+
+    .page-heading h1 {
+        font-size: 25px;
+    }
+
+    .header nav {
+        gap: 12px;
+    }
+
+    .modal-content {
+        padding: 20px;
+    }
+}
+</style>
 </head>
 
 <body>
 
-<div class="dashboard">
+<!-- HEADER -->
 
-    <!-- SIDEBAR -->
+<header class="header">
+    <div class="logo">HealthCare<span>+</span></div>
 
-    <aside class="sidebar">
+    <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="doctors.html">Manage Doctors</a>
+        <a href="appointments.html">Appointments</a>
+        <a href="feedback.html">Feedback</a>
+        <a href="../index.html">Home</a>
+    </nav>
+</header>
 
-        <h2>Admin Panel</h2>
+<main class="container">
 
-        <a href="dashboard.html">
-            🏠 Dashboard
-        </a>
+    <!-- PAGE HEADING -->
 
-        <a href="doctors.html">
-            👨‍⚕️ Manage Doctors
-        </a>
+    <section class="page-heading">
+        <div>
+            <h1>Doctor Management</h1>
+            <p>Manage your medical team and doctor profiles.</p>
+        </div>
 
-        <a href="appointments.html">
-            📅 Appointments
-        </a>
+        <button class="add-button" id="addDoctorBtn">
+            + Add New Doctor
+        </button>
+    </section>
 
-        <a href="feedback.html">
-            ⭐ Feedback
-        </a>
+    <!-- STATISTICS -->
 
-        <a href="../index.html" onclick="logout()">
-            🚪 Logout
-        </a>
+    <section class="stats">
+        <div class="stat-card">
+            <p>Total Doctors</p>
+            <h2 id="totalDoctors">0</h2>
+        </div>
 
-    </aside>
+        <div class="stat-card">
+            <p>Specializations</p>
+            <h2 id="totalSpecializations">0</h2>
+        </div>
 
+        <div class="stat-card">
+            <p>Average Experience</p>
+            <h2 id="averageExperience">0 years</h2>
+        </div>
+    </section>
 
-    <!-- MAIN CONTENT -->
+    <!-- SEARCH AND FILTER -->
 
-    <main class="main-content">
+    <section class="filter-section">
+        <input
+            type="search"
+            id="searchInput"
+            placeholder="Search doctors by name or specialization..."
+            aria-label="Search doctors">
 
-        <div class="doctor-header">
+        <select id="specializationFilter"
+                aria-label="Filter by specialization">
+            <option value="">All Specializations</option>
+            <option>Cardiologist</option>
+            <option>Dermatologist</option>
+            <option>Neurologist</option>
+            <option>Orthopedic</option>
+            <option>Pediatrician</option>
+            <option>General Physician</option>
+            <option>Dentist</option>
+            <option>Gynecologist</option>
+            <option>Ophthalmologist</option>
+            <option>Psychiatrist</option>
+            <option>ENT Specialist</option>
+            <option>Urologist</option>
+        </select>
+    </section>
 
-            <div>
+    <!-- DOCTOR PROFILES -->
 
-                <h1>Manage Doctors</h1>
+    <section class="doctor-grid" id="doctorGrid"></section>
 
-                <p class="page-subtitle">
-                    Manage healthcare professionals registered in the system.
-                </p>
+</main>
 
-            </div>
+<footer class="footer">
+    © 2026 HealthCare+ | Admin Doctor Management
+</footer>
 
+<!-- ADD / EDIT DOCTOR MODAL -->
 
-            <button
-                class="btn add-doctor-btn"
-                onclick="alert('Add Doctor feature can be added here.')">
+<div class="modal" id="doctorModal" role="dialog"
+     aria-modal="true" aria-labelledby="modalTitle">
 
-                + Add New Doctor
+    <div class="modal-content">
 
+        <div class="modal-heading">
+            <h2 id="modalTitle">Add New Doctor</h2>
+
+            <button type="button"
+                    class="close-button"
+                    id="closeModalBtn"
+                    aria-label="Close form">
+                &times;
             </button>
-
         </div>
 
+        <form id="doctorForm">
 
-        <!-- DOCTOR CARDS -->
+            <div class="form-grid">
 
-        <div class="doctor-grid admin-doctor-grid">
+                <div class="form-group">
+                    <label for="doctorName">Doctor Name *</label>
+                    <input
+                        type="text"
+                        id="doctorName"
+                        placeholder="Dr. Rahul Sharma"
+                        maxlength="80"
+                        required>
+                </div>
 
+                <div class="form-group">
+                    <label for="specialization">Specialization *</label>
 
-            <!-- DOCTOR 1 -->
+                    <select id="specialization" required>
+                        <option value="">Choose specialization</option>
+                        <option>Cardiologist</option>
+                        <option>Dermatologist</option>
+                        <option>Neurologist</option>
+                        <option>Orthopedic</option>
+                        <option>Pediatrician</option>
+                        <option>General Physician</option>
+                        <option>Dentist</option>
+                        <option>Gynecologist</option>
+                        <option>Ophthalmologist</option>
+                        <option>Psychiatrist</option>
+                        <option>ENT Specialist</option>
+                        <option>Urologist</option>
+                    </select>
+                </div>
 
-            <div class="doctor-card admin-doctor-card">
+                <div class="form-group">
+                    <label for="experience">Experience (years) *</label>
+                    <input
+                        type="number"
+                        id="experience"
+                        min="0"
+                        max="80"
+                        placeholder="5"
+                        required>
+                </div>
 
-                <img
-                    src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=400&q=80"
-                    class="doctor-photo"
-                    alt="Dr. Rajesh Kumar">
+                <div class="form-group">
+                    <label for="fee">Consultation Fee (₹) *</label>
+                    <input
+                        type="number"
+                        id="fee"
+                        min="0"
+                        max="1000000"
+                        step="1"
+                        placeholder="500"
+                        required>
+                </div>
 
-                <div class="doctor-info">
+                <div class="form-group full-width">
+                    <label for="qualification">Qualifications</label>
+                    <input
+                        type="text"
+                        id="qualification"
+                        maxlength="120"
+                        placeholder="MBBS, MD, DM">
+                </div>
 
-                    <h3>
-                        Dr. Rajesh Kumar
-                    </h3>
-
-                    <p class="specialization">
-                        Cardiologist
-                    </p>
-
-                    <p>
-                        🎓 MBBS, MD Cardiology
-                    </p>
-
-                    <p>
-                        💼 12 Years Experience
-                    </p>
-
-                    <p class="rating">
-                        ⭐⭐⭐⭐⭐
-                        <span>(4.9)</span>
-                    </p>
-
-                    <p class="availability">
-                        ● Available Today
-                    </p>
-
-                    <p class="fee">
-                        Consultation: ₹500
-                    </p>
-
-
-                    <div class="admin-doctor-buttons">
-
-                        <button
-                            class="edit-doctor"
-                            onclick="editDoctor('Dr. Rajesh Kumar')">
-
-                            ✏️ Edit
-
-                        </button>
-
-                        <button
-                            class="remove-doctor"
-                            onclick="removeDoctor('Dr. Rajesh Kumar')">
-
-                            🗑️ Remove
-
-                        </button>
-
-                    </div>
-
+                <div class="form-group full-width">
+                    <label for="photo">Profile Photo URL (optional)</label>
+                    <input
+                        type="url"
+                        id="photo"
+                        placeholder="https://example.com/doctor.jpg">
+                    <small class="help-text">
+                        Enter a direct image URL or leave it empty
+                        to display the doctor's initials.
+                    </small>
                 </div>
 
             </div>
 
+            <div class="form-actions">
+                <button type="button"
+                        class="cancel-button"
+                        id="cancelBtn">
+                    Cancel
+                </button>
 
-            <!-- DOCTOR 2 -->
-
-            <div class="doctor-card admin-doctor-card">
-
-                <img
-                    src="https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=400&q=80"
-                    class="doctor-photo"
-                    alt="Dr. Priya Sharma">
-
-                <div class="doctor-info">
-
-                    <h3>
-                        Dr. Priya Sharma
-                    </h3>
-
-                    <p class="specialization">
-                        General Physician
-                    </p>
-
-                    <p>
-                        🎓 MBBS, MD Medicine
-                    </p>
-
-                    <p>
-                        💼 9 Years Experience
-                    </p>
-
-                    <p class="rating">
-                        ⭐⭐⭐⭐⭐
-                        <span>(4.8)</span>
-                    </p>
-
-                    <p class="availability">
-                        ● Available Today
-                    </p>
-
-                    <p class="fee">
-                        Consultation: ₹400
-                    </p>
-
-
-                    <div class="admin-doctor-buttons">
-
-                        <button
-                            class="edit-doctor"
-                            onclick="editDoctor('Dr. Priya Sharma')">
-
-                            ✏️ Edit
-
-                        </button>
-
-                        <button
-                            class="remove-doctor"
-                            onclick="removeDoctor('Dr. Priya Sharma')">
-
-                            🗑️ Remove
-
-                        </button>
-
-                    </div>
-
-                </div>
-
+                <button type="submit"
+                        class="save-button"
+                        id="saveBtn">
+                    Add Doctor
+                </button>
             </div>
 
+        </form>
 
-            <!-- DOCTOR 3 -->
-
-            <div class="doctor-card admin-doctor-card">
-
-                <img
-                    src="https://images.unsplash.com/photo-1618498082410-b4aa22193b38?auto=format&fit=crop&w=400&q=80"
-                    class="doctor-photo"
-                    alt="Dr. Arjun Rao">
-
-                <div class="doctor-info">
-
-                    <h3>
-                        Dr. Arjun Rao
-                    </h3>
-
-                    <p class="specialization">
-                        Dermatologist
-                    </p>
-
-                    <p>
-                        🎓 MBBS, MD Dermatology
-                    </p>
-
-                    <p>
-                        💼 8 Years Experience
-                    </p>
-
-                    <p class="rating">
-                        ⭐⭐⭐⭐☆
-                        <span>(4.7)</span>
-                    </p>
-
-                    <p class="availability">
-                        ● Available Today
-                    </p>
-
-                    <p class="fee">
-                        Consultation: ₹450
-                    </p>
-
-
-                    <div class="admin-doctor-buttons">
-
-                        <button
-                            class="edit-doctor"
-                            onclick="editDoctor('Dr. Arjun Rao')">
-
-                            ✏️ Edit
-
-                        </button>
-
-                        <button
-                            class="remove-doctor"
-                            onclick="removeDoctor('Dr. Arjun Rao')">
-
-                            🗑️ Remove
-
-                        </button>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <!-- DOCTOR 4 -->
-
-            <div class="doctor-card admin-doctor-card">
-
-                <img
-                    src="https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=400&q=80"
-                    class="doctor-photo"
-                    alt="Dr. Anjali Reddy">
-
-                <div class="doctor-info">
-
-                    <h3>
-                        Dr. Anjali Reddy
-                    </h3>
-
-                    <p class="specialization">
-                        Pediatrician
-                    </p>
-
-                    <p>
-                        🎓 MBBS, MD Pediatrics
-                    </p>
-
-                    <p>
-                        💼 10 Years Experience
-                    </p>
-
-                    <p class="rating">
-                        ⭐⭐⭐⭐⭐
-                        <span>(4.9)</span>
-                    </p>
-
-                    <p class="availability">
-                        ● Available Today
-                    </p>
-
-                    <p class="fee">
-                        Consultation: ₹500
-                    </p>
-
-
-                    <div class="admin-doctor-buttons">
-
-                        <button
-                            class="edit-doctor"
-                            onclick="editDoctor('Dr. Anjali Reddy')">
-
-                            ✏️ Edit
-
-                        </button>
-
-                        <button
-                            class="remove-doctor"
-                            onclick="removeDoctor('Dr. Anjali Reddy')">
-
-                            🗑️ Remove
-
-                        </button>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <!-- DOCTOR 5 -->
-
-            <div class="doctor-card admin-doctor-card">
-
-                <img
-                    src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=400&q=80"
-                    class="doctor-photo"
-                    alt="Dr. Sneha Patel">
-
-                <div class="doctor-info">
-
-                    <h3>
-                        Dr. Sneha Patel
-                    </h3>
-
-                    <p class="specialization">
-                        Gynecologist
-                    </p>
-
-                    <p>
-                        🎓 MBBS, MS Obstetrics
-                    </p>
-
-                    <p>
-                        💼 11 Years Experience
-                    </p>
-
-                    <p class="rating">
-                        ⭐⭐⭐⭐⭐
-                        <span>(4.8)</span>
-                    </p>
-
-                    <p class="availability">
-                        ● Available Today
-                    </p>
-
-                    <p class="fee">
-                        Consultation: ₹550
-                    </p>
-
-
-                    <div class="admin-doctor-buttons">
-
-                        <button
-                            class="edit-doctor"
-                            onclick="editDoctor('Dr. Sneha Patel')">
-
-                            ✏️ Edit
-
-                        </button>
-
-                        <button
-                            class="remove-doctor"
-                            onclick="removeDoctor('Dr. Sneha Patel')">
-
-                            🗑️ Remove
-
-                        </button>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <!-- DOCTOR 6 -->
-
-            <div class="doctor-card admin-doctor-card">
-
-                <img
-                    src="https://images.unsplash.com/photo-1582750433449-648ed127bb54?auto=format&fit=crop&w=400&q=80"
-                    class="doctor-photo"
-                    alt="Dr. Vikram Singh">
-
-                <div class="doctor-info">
-
-                    <h3>
-                        Dr. Vikram Singh
-                    </h3>
-
-                    <p class="specialization">
-                        Orthopedic Specialist
-                    </p>
-
-                    <p>
-                        🎓 MBBS, MS Orthopedics
-                    </p>
-
-                    <p>
-                        💼 14 Years Experience
-                    </p>
-
-                    <p class="rating">
-                        ⭐⭐⭐⭐⭐
-                        <span>(4.9)</span>
-                    </p>
-
-                    <p class="availability">
-                        ● Available Today
-                    </p>
-
-                    <p class="fee">
-                        Consultation: ₹600
-                    </p>
-
-
-                    <div class="admin-doctor-buttons">
-
-                        <button
-                            class="edit-doctor"
-                            onclick="editDoctor('Dr. Vikram Singh')">
-
-                            ✏️ Edit
-
-                        </button>
-
-                        <button
-                            class="remove-doctor"
-                            onclick="removeDoctor('Dr. Vikram Singh')">
-
-                            🗑️ Remove
-
-                        </button>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-        </div>
-
-    </main>
-
+    </div>
 </div>
 
-
-<script src="../js/auth.js"></script>
-
 <script>
+"use strict";
 
-function editDoctor(name) {
+// Shared storage key for admin and user doctor pages.
+const STORAGE_KEY = "healthcareDoctors";
 
-    alert(
-        "Edit Doctor\n\n" +
-        "Doctor: " + name +
-        "\n\nEdit functionality can be connected to a doctor form."
+const doctorGrid = document.getElementById("doctorGrid");
+const doctorForm = document.getElementById("doctorForm");
+const doctorModal = document.getElementById("doctorModal");
+
+let doctors = [];
+let editingId = null;
+
+// Read saved doctors.
+try {
+    const saved = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || "[]"
     );
 
+    doctors = Array.isArray(saved)
+        ? saved.filter(d =>
+            d &&
+            (typeof d.id === "string" ||
+             typeof d.id === "number") &&
+            typeof d.name === "string" &&
+            typeof d.specialization === "string"
+          )
+        : [];
+} catch (error) {
+    doctors = [];
+    alert("Could not read saved doctor data.");
 }
 
-
-function removeDoctor(name) {
-
-    const confirmRemove =
-        confirm(
-            "Are you sure you want to remove " +
-            name +
-            "?"
+// Save doctors.
+function saveDoctors() {
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(doctors)
         );
 
-    if (confirmRemove) {
+        return true;
+    } catch (error) {
+        alert("Unable to save doctors. Check your browser storage.");
+        return false;
+    }
+}
 
-        alert(
-            name +
-            " has been removed successfully."
-        );
+// Create an element with safe text content.
+function makeElement(tag, className, text) {
+    const element = document.createElement(tag);
 
+    if (className) {
+        element.className = className;
     }
 
+    if (text !== undefined) {
+        element.textContent = text;
+    }
+
+    return element;
 }
 
+// Build a profile picture or initials avatar.
+function createAvatar(doctor) {
+    if (doctor.photo) {
+        try {
+            const url = new URL(doctor.photo);
+
+            if (url.protocol === "https:" ||
+                url.protocol === "http:") {
+
+                const image = makeElement("img", "doctor-avatar");
+                image.src = url.href;
+                image.alt = "Profile of " + doctor.name;
+                image.loading = "lazy";
+
+                image.addEventListener("error", function() {
+                    const placeholder = makeElement(
+                        "div",
+                        "doctor-avatar avatar-placeholder",
+                        getInitials(doctor.name)
+                    );
+
+                    placeholder.setAttribute("role", "img");
+                    placeholder.setAttribute(
+                        "aria-label",
+                        "Initials for " + doctor.name
+                    );
+
+                    image.replaceWith(placeholder);
+                }, { once: true });
+
+                return image;
+            }
+        } catch (error) {
+            // Fall back to initials for an invalid URL.
+        }
+    }
+
+    const avatar = makeElement(
+        "div",
+        "doctor-avatar avatar-placeholder",
+        getInitials(doctor.name)
+    );
+
+    avatar.setAttribute("role", "img");
+    avatar.setAttribute("aria-label", "Initials for " + doctor.name);
+
+    return avatar;
+}
+
+function getInitials(name) {
+    return name
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(word => word.charAt(0).toUpperCase())
+        .join("");
+}
+
+// Update dashboard statistics.
+function updateStats() {
+    document.getElementById("totalDoctors").textContent =
+        doctors.length;
+
+    const specializations = new Set(
+        doctors.map(d => d.specialization)
+    );
+
+    document.getElementById("totalSpecializations").textContent =
+        specializations.size;
+
+    const average = doctors.length
+        ? doctors.reduce(
+            (sum, d) => sum + Number(d.experience || 0), 0
+          ) / doctors.length
+        : 0;
+
+    document.getElementById("averageExperience").textContent =
+        average.toFixed(1) + " years";
+}
+
+// Create one doctor profile card.
+function createDoctorCard(doctor) {
+    const card = makeElement("article", "doctor-card");
+
+    const top = makeElement("div", "card-top");
+    top.appendChild(createAvatar(doctor));
+
+    top.appendChild(
+        makeElement("h2", "doctor-name", doctor.name)
+    );
+
+    top.appendChild(
+        makeElement(
+            "span",
+            "specialization",
+            doctor.specialization
+        )
+    );
+
+    const body = makeElement("div", "card-body");
+
+    addInfo(body, "Experience", doctor.experience + " years");
+
+    addInfo(
+        body,
+        "Qualification",
+        doctor.qualification || "Not specified"
+    );
+
+    addInfo(
+        body,
+        "Consultation Fee",
+        "₹" + Number(doctor.fee || 0).toLocaleString("en-IN"),
+        "fee"
+    );
+
+    const actions = makeElement("div", "card-actions");
+
+    const editBtn = makeElement("button", "edit-button", "✏ Edit");
+    editBtn.type = "button";
+    editBtn.addEventListener("click", () => editDoctor(doctor.id));
+
+    const deleteBtn = makeElement(
+        "button",
+        "delete-button",
+        "🗑 Delete"
+    );
+
+    deleteBtn.type = "button";
+    deleteBtn.addEventListener(
+        "click",
+        () => deleteDoctor(doctor.id)
+    );
+
+    actions.append(editBtn, deleteBtn);
+    body.appendChild(actions);
+
+    card.append(top, body);
+
+    return card;
+}
+
+function addInfo(container, label, value, valueClass = "") {
+    const row = makeElement("div", "doctor-info");
+
+    row.appendChild(makeElement("span", "", label));
+    row.appendChild(makeElement("span", valueClass, value));
+
+    container.appendChild(row);
+}
+
+// Display doctor profiles.
+function displayDoctors() {
+    doctorGrid.replaceChildren();
+
+    const query = document.getElementById("searchInput")
+        .value.trim().toLowerCase();
+
+    const specialization =
+        document.getElementById("specializationFilter").value;
+
+    const filtered = doctors.filter(doctor => {
+        const matchesSearch =
+            doctor.name.toLowerCase().includes(query) ||
+            doctor.specialization.toLowerCase().includes(query);
+
+        const matchesSpecialization =
+            !specialization ||
+            doctor.specialization === specialization;
+
+        return matchesSearch && matchesSpecialization;
+    });
+
+    if (filtered.length === 0) {
+        const empty = makeElement("div", "empty-message");
+
+        empty.appendChild(
+            makeElement("h3", "", "No doctors found")
+        );
+
+        empty.appendChild(
+            makeElement(
+                "p",
+                "",
+                doctors.length
+                    ? "Try another search or specialization."
+                    : "Click Add New Doctor to create your first profile."
+            )
+        );
+
+        doctorGrid.appendChild(empty);
+    } else {
+        filtered.forEach(doctor => {
+            doctorGrid.appendChild(createDoctorCard(doctor));
+        });
+    }
+
+    updateStats();
+}
+
+// Open the form to add a doctor.
+function openAddForm() {
+    editingId = null;
+
+    doctorForm.reset();
+
+    document.getElementById("modalTitle").textContent =
+        "Add New Doctor";
+
+    document.getElementById("saveBtn").textContent =
+        "Add Doctor";
+
+    doctorModal.classList.add("show");
+
+    document.getElementById("doctorName").focus();
+}
+
+// Open the form to edit an existing doctor.
+function editDoctor(id) {
+    const doctor = doctors.find(d => d.id === id);
+
+    if (!doctor) {
+        alert("Doctor not found.");
+        return;
+    }
+
+    editingId = id;
+
+    document.getElementById("doctorName").value =
+        doctor.name;
+
+    document.getElementById("specialization").value =
+        doctor.specialization;
+
+    document.getElementById("experience").value =
+        doctor.experience;
+
+    document.getElementById("fee").value =
+        doctor.fee;
+
+    document.getElementById("qualification").value =
+        doctor.qualification || "";
+
+    document.getElementById("photo").value =
+        doctor.photo || "";
+
+    document.getElementById("modalTitle").textContent =
+        "Edit Doctor Details";
+
+    document.getElementById("saveBtn").textContent =
+        "Update Doctor";
+
+    doctorModal.classList.add("show");
+
+    document.getElementById("doctorName").focus();
+}
+
+// Close the form.
+function closeForm() {
+    doctorModal.classList.remove("show");
+    doctorForm.reset();
+    editingId = null;
+}
+
+// Add or update a doctor.
+doctorForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("doctorName")
+        .value.trim();
+
+    const specialization =
+        document.getElementById("specialization").value;
+
+    const experience = Number(
+        document.getElementById("experience").value
+    );
+
+    const fee = Number(
+        document.getElementById("fee").value
+    );
+
+    const qualification = document.getElementById("qualification")
+        .value.trim();
+
+    const photo = document.getElementById("photo").value.trim();
+
+    if (!name || !specialization) {
+        alert("Please enter the doctor's name and specialization.");
+        return;
+    }
+
+    if (
+        !Number.isInteger(experience) ||
+        experience < 0 ||
+        experience > 80
+    ) {
+        alert("Experience must be between 0 and 80 years.");
+        return;
+    }
+
+    if (
+        !Number.isFinite(fee) ||
+        fee < 0 ||
+        fee > 1000000
+    ) {
+        alert("Enter a valid consultation fee.");
+        return;
+    }
+
+    if (photo) {
+        try {
+            const photoUrl = new URL(photo);
+
+            if (
+                photoUrl.protocol !== "https:" &&
+                photoUrl.protocol !== "http:"
+            ) {
+                alert("Please enter a valid HTTP or HTTPS photo URL.");
+                return;
+            }
+        } catch (error) {
+            alert("Please enter a valid profile photo URL.");
+            return;
+        }
+    }
+
+    const details = {
+        name,
+        specialization,
+        experience,
+        fee,
+        qualification,
+        photo
+    };
+
+    if (editingId !== null) {
+        const index = doctors.findIndex(
+            d => d.id === editingId
+        );
+
+        if (index === -1) {
+            alert("Doctor not found.");
+            closeForm();
+            return;
+        }
+
+        const updatedDoctors = [...doctors];
+
+        updatedDoctors[index] = {
+            ...updatedDoctors[index],
+            ...details
+        };
+
+        const previousDoctors = doctors;
+        doctors = updatedDoctors;
+
+        if (!saveDoctors()) {
+            doctors = previousDoctors;
+            return;
+        }
+
+        alert("Doctor details updated successfully!");
+
+    } else {
+        const newDoctor = {
+            id: Date.now().toString() + "-" +
+                Math.random().toString(36).slice(2, 8),
+            ...details
+        };
+
+        const previousDoctors = doctors;
+        doctors = [...doctors, newDoctor];
+
+        if (!saveDoctors()) {
+            doctors = previousDoctors;
+            return;
+        }
+
+        alert("New doctor added successfully!");
+    }
+
+    closeForm();
+    displayDoctors();
+});
+
+// Delete a doctor.
+function deleteDoctor(id) {
+    const doctor = doctors.find(d => d.id === id);
+
+    if (!doctor) {
+        alert("Doctor not found.");
+        return;
+    }
+
+    const confirmed = confirm(
+        "Are you sure you want to delete " +
+        doctor.name + "?"
+    );
+
+    if (!confirmed) return;
+
+    const previousDoctors = doctors;
+
+    doctors = doctors.filter(d => d.id !== id);
+
+    if (!saveDoctors()) {
+        doctors = previousDoctors;
+        return;
+    }
+
+    displayDoctors();
+
+    alert("Doctor deleted successfully!");
+}
+
+// Event listeners.
+document.getElementById("addDoctorBtn")
+    .addEventListener("click", openAddForm);
+
+document.getElementById("closeModalBtn")
+    .addEventListener("click", closeForm);
+
+document.getElementById("cancelBtn")
+    .addEventListener("click", closeForm);
+
+document.getElementById("searchInput")
+    .addEventListener("input", displayDoctors);
+
+document.getElementById("specializationFilter")
+    .addEventListener("change", displayDoctors);
+
+doctorModal.addEventListener("click", function(event) {
+    if (event.target === doctorModal) {
+        closeForm();
+    }
+});
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        closeForm();
+    }
+});
+
+// Initial display.
+displayDoctors();
 </script>
 
 </body>
-
 </html>

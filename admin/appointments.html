@@ -1,92 +1,241 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Appointments | HealthCare+</title>
+    <link rel="stylesheet" href="../css/style.css">
 
-    <title>Manage Appointments</title>
+    <style>
+        .appointments-container {
+            max-width: 1200px;
+            margin: auto;
+        }
 
-    <link rel="stylesheet"
-          href="../css/style.css">
+        .page-header {
+            margin-bottom: 25px;
+        }
 
+        .page-header h1 {
+            color: #0d6efd;
+            margin-bottom: 8px;
+        }
+
+        .appointment-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-card h3 {
+            color: #555;
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            color: #0d6efd;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .appointment-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .appointment-controls input,
+        .appointment-controls select {
+            flex: 1;
+            min-width: 180px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .appointment-card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 18px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid #0d6efd;
+        }
+
+        .appointment-card h3 {
+            color: #0d6efd;
+            margin-bottom: 12px;
+        }
+
+        .appointment-card p {
+            margin: 9px 0;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .pending {
+            color: #856404;
+            background: #fff3cd;
+        }
+
+        .approved {
+            color: #155724;
+            background: #d4edda;
+        }
+
+        .rejected {
+            color: #721c24;
+            background: #f8d7da;
+        }
+
+        .cancelled {
+            color: #383d41;
+            background: #e2e3e5;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-buttons button {
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .approve-btn {
+            background: #198754;
+        }
+
+        .approve-btn:hover {
+            background: #146c43;
+        }
+
+        .reject-btn {
+            background: #dc3545;
+        }
+
+        .reject-btn:hover {
+            background: #b02a37;
+        }
+
+        .delete-btn {
+            background: #6c757d;
+        }
+
+        .delete-btn:hover {
+            background: #565e64;
+        }
+
+        .empty-message {
+            background: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+            color: #666;
+        }
+
+        @media (max-width: 600px) {
+            .appointment-card {
+                padding: 15px;
+            }
+        }
+    </style>
 </head>
 
-<body onload="loadAdminAppointments()">
+<body>
 
 <div class="dashboard">
 
     <aside class="sidebar">
-
         <h2>Admin Panel</h2>
 
-        <a href="dashboard.html">
-            🏠 Dashboard
-        </a>
-
-        <a href="doctors.html">
-            👨‍⚕️ Manage Doctors
-        </a>
-
-        <a href="appointments.html">
-            📅 Appointments
-        </a>
-
-        <a href="feedback.html">
-            ⭐ Feedback
-        </a>
-
-        <a href="../index.html"
-           onclick="logout()">
-            🚪 Logout
-        </a>
-
+        <a href="dashboard.html">🏠 Dashboard</a>
+        <a href="doctors.html">👨‍⚕️ Manage Doctors</a>
+        <a href="appointments.html">📅 Appointments</a>
+        <a href="feedback.html">⭐ Feedback</a>
+        <a href="../index.html" onclick="logout()">🚪 Logout</a>
     </aside>
-
 
     <main class="main-content">
 
-        <h1>Manage Appointments</h1>
+        <div class="appointments-container">
 
-        <p>
-            Accept or reject patient appointment requests.
-        </p>
+            <div class="page-header">
+                <h1>Manage Appointments</h1>
+                <p>Review patient bookings and approve or reject requests.</p>
+            </div>
 
+            <!-- Statistics -->
+            <div class="appointment-stats">
 
-        <div class="table-container">
+                <div class="stat-card">
+                    <h3>Total Appointments</h3>
+                    <p id="totalAppointments">0</p>
+                </div>
 
-            <table>
+                <div class="stat-card">
+                    <h3>Pending</h3>
+                    <p id="pendingAppointments">0</p>
+                </div>
 
-                <thead>
+                <div class="stat-card">
+                    <h3>Approved</h3>
+                    <p id="approvedAppointments">0</p>
+                </div>
 
-                    <tr>
+                <div class="stat-card">
+                    <h3>Rejected</h3>
+                    <p id="rejectedAppointments">0</p>
+                </div>
 
-                        <th>Patient</th>
+            </div>
 
-                        <th>Email</th>
+            <!-- Search and Filter -->
+            <div class="appointment-controls">
 
-                        <th>Doctor</th>
+                <input
+                    type="text"
+                    id="searchAppointments"
+                    placeholder="Search patient or doctor..."
+                    oninput="displayAppointments()"
+                >
 
-                        <th>Date</th>
+                <select id="statusFilter" onchange="displayAppointments()">
+                    <option value="all">All Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
 
-                        <th>Time</th>
+            </div>
 
-                        <th>Reason</th>
-
-                        <th>Status</th>
-
-                        <th>Action</th>
-
-                    </tr>
-
-                </thead>
-
-
-                <tbody id="adminAppointmentList">
-
-                </tbody>
-
-            </table>
+            <div id="appointmentsList"></div>
 
         </div>
 
@@ -94,11 +243,229 @@
 
 </div>
 
-
 <script src="../js/auth.js"></script>
 
-<script src="../js/admin.js"></script>
+<script>
+    const APPOINTMENTS_KEY = "healthcareAppointments";
+
+    function getAppointments() {
+        try {
+            const appointments = JSON.parse(
+                localStorage.getItem(APPOINTMENTS_KEY) || "[]"
+            );
+
+            return Array.isArray(appointments) ? appointments : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function updateStatistics(appointments) {
+        document.getElementById("totalAppointments").textContent =
+            appointments.length;
+
+        document.getElementById("pendingAppointments").textContent =
+            appointments.filter(item => (item.status || "Pending") === "Pending").length;
+
+        document.getElementById("approvedAppointments").textContent =
+            appointments.filter(item => item.status === "Approved").length;
+
+        document.getElementById("rejectedAppointments").textContent =
+            appointments.filter(item => item.status === "Rejected").length;
+    }
+
+    function displayAppointments() {
+        const appointments = getAppointments();
+
+        updateStatistics(appointments);
+
+        const searchText = document
+            .getElementById("searchAppointments")
+            .value.trim()
+            .toLowerCase();
+
+        const selectedStatus = document.getElementById("statusFilter").value;
+
+        const filteredAppointments = appointments.filter(appointment => {
+            const patientName = String(
+                appointment.patientName || appointment.user || ""
+            );
+
+            const doctorName = String(
+                appointment.doctorName || appointment.doctor || ""
+            );
+
+            const patientEmail = String(
+                appointment.patientEmail || appointment.email || ""
+            );
+
+            const matchesSearch =
+                patientName.toLowerCase().includes(searchText) ||
+                doctorName.toLowerCase().includes(searchText) ||
+                patientEmail.toLowerCase().includes(searchText);
+
+            const status = appointment.status || "Pending";
+
+            const matchesStatus =
+                selectedStatus === "all" || status === selectedStatus;
+
+            return matchesSearch && matchesStatus;
+        });
+
+        const list = document.getElementById("appointmentsList");
+        list.replaceChildren();
+
+        if (filteredAppointments.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "empty-message";
+            empty.textContent = appointments.length === 0
+                ? "No appointments have been booked yet."
+                : "No appointments match your search or selected status.";
+
+            list.appendChild(empty);
+            return;
+        }
+
+        filteredAppointments.slice().reverse().forEach(appointment => {
+            const card = document.createElement("div");
+            card.className = "appointment-card";
+
+            const title = document.createElement("h3");
+            title.textContent = "Appointment Details";
+
+            const patient = document.createElement("p");
+            patient.textContent = "👤 Patient Name: " +
+                (appointment.patientName || appointment.user || "Not provided");
+
+            const email = document.createElement("p");
+            email.textContent = "📧 Patient Email: " +
+                (appointment.patientEmail || appointment.email || "Not provided");
+
+            const doctor = document.createElement("p");
+            doctor.textContent = "👨‍⚕️ Doctor Name: " +
+                (appointment.doctorName || appointment.doctor || "Not specified");
+
+            const date = document.createElement("p");
+            date.textContent = "📅 Appointment Date: " +
+                (appointment.date || appointment.appointmentDate || "Not specified");
+
+            const time = document.createElement("p");
+            time.textContent = "🕒 Appointment Time: " +
+                (appointment.time || appointment.appointmentTime || "Not specified");
+
+            const reason = document.createElement("p");
+            reason.textContent = "📝 Reason: " +
+                (appointment.reason || appointment.message || "Not provided");
+
+            const statusText = appointment.status || "Pending";
+
+            const statusLine = document.createElement("p");
+            statusLine.appendChild(document.createTextNode("Status: "));
+
+            const badge = document.createElement("span");
+            badge.className = "status " + statusText.toLowerCase();
+            badge.textContent = statusText;
+
+            statusLine.appendChild(badge);
+
+            const id = document.createElement("p");
+            id.textContent = "Booking ID: " +
+                (appointment.id || "Not available");
+
+            card.append(
+                title,
+                patient,
+                email,
+                doctor,
+                date,
+                time,
+                reason,
+                statusLine,
+                id
+            );
+
+            const actions = document.createElement("div");
+            actions.className = "action-buttons";
+
+            if (statusText === "Pending") {
+                const approveButton = document.createElement("button");
+                approveButton.className = "approve-btn";
+                approveButton.textContent = "Approve";
+                approveButton.addEventListener("click", () => {
+                    updateAppointmentStatus(appointment.id, "Approved");
+                });
+
+                const rejectButton = document.createElement("button");
+                rejectButton.className = "reject-btn";
+                rejectButton.textContent = "Reject";
+                rejectButton.addEventListener("click", () => {
+                    updateAppointmentStatus(appointment.id, "Rejected");
+                });
+
+                actions.append(approveButton, rejectButton);
+            }
+
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "delete-btn";
+            deleteButton.textContent = "Delete";
+            deleteButton.addEventListener("click", () => {
+                deleteAppointment(appointment.id);
+            });
+
+            actions.appendChild(deleteButton);
+            card.appendChild(actions);
+
+            list.appendChild(card);
+        });
+    }
+
+    function updateAppointmentStatus(id, newStatus) {
+        if (!["Approved", "Rejected"].includes(newStatus)) {
+            return;
+        }
+
+        const appointments = getAppointments();
+        const appointment = appointments.find(item => item.id === id);
+
+        if (!appointment) {
+            alert("Appointment not found.");
+            return;
+        }
+
+        if ((appointment.status || "Pending") !== "Pending") {
+            alert("Only pending appointments can be approved or rejected.");
+            return;
+        }
+
+        appointment.status = newStatus;
+
+        localStorage.setItem(
+            APPOINTMENTS_KEY,
+            JSON.stringify(appointments)
+        );
+
+        alert("Appointment " + newStatus.toLowerCase() + " successfully.");
+        displayAppointments();
+    }
+
+    function deleteAppointment(id) {
+        if (!confirm("Are you sure you want to delete this appointment?")) {
+            return;
+        }
+
+        const appointments = getAppointments();
+        const updatedAppointments = appointments.filter(item => item.id !== id);
+
+        localStorage.setItem(
+            APPOINTMENTS_KEY,
+            JSON.stringify(updatedAppointments)
+        );
+
+        displayAppointments();
+    }
+
+    displayAppointments();
+</script>
 
 </body>
-
 </html>

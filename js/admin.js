@@ -252,3 +252,82 @@ function loadAdminDashboard() {
             feedbacks.length;
     }
 }
+// ================= ADD DOCTOR =================
+
+function addDoctor() {
+
+    let name = prompt("Enter Doctor Name:");
+
+    if (!name) return;
+
+    let specialization =
+        prompt("Enter Specialization:");
+
+    if (!specialization) return;
+
+    let qualification =
+        prompt("Enter Qualification:");
+
+    if (!qualification) return;
+
+    let experience =
+        prompt("Enter Experience:");
+
+    if (!experience) return;
+
+    let fee =
+        prompt("Enter Consultation Fee:");
+
+    if (!fee) return;
+
+
+    alert(
+        "Doctor Added Successfully!\n\n" +
+        "Name: " + name +
+        "\nSpecialization: " + specialization +
+        "\nQualification: " + qualification +
+        "\nExperience: " + experience + " Years" +
+        "\nFee: ₹" + fee
+    );
+
+}
+// ================= EDIT DOCTOR =================
+
+function editDoctor(button) {
+
+    const card = button.closest(".doctor-card");
+
+    const nameElement =
+        card.querySelector("h3");
+
+    const specializationElement =
+        card.querySelector(".specialization");
+
+    const newName =
+        prompt(
+            "Edit Doctor Name:",
+            nameElement.textContent.trim()
+        );
+
+    if (!newName) return;
+
+
+    const newSpecialization =
+        prompt(
+            "Edit Specialization:",
+            specializationElement.textContent.trim()
+        );
+
+    if (!newSpecialization) return;
+
+
+    nameElement.textContent = newName;
+
+    specializationElement.textContent =
+        newSpecialization;
+
+
+    alert(
+        "Doctor details updated successfully!"
+    );
+}

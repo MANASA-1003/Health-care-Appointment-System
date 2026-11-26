@@ -1,15 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment | HealthCare+</title>
+    <link rel="stylesheet" href="../css/style.css">
 
-    <title>Book Appointment</title>
+    <style>
+        .selected-doctor {
+            background: #e7f2ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
 
-    <link rel="stylesheet"
-          href="../css/style.css">
+        .success-message {
+            color: green;
+            margin-top: 15px;
+        }
 
+        .error-message {
+            color: #dc3545;
+            margin-top: 15px;
+        }
+    </style>
 </head>
 
 <body>
@@ -17,102 +31,55 @@
 <div class="dashboard">
 
     <aside class="sidebar">
-
         <h2>HealthCare+</h2>
-
         <a href="dashboard.html">🏠 Dashboard</a>
-
         <a href="doctors.html">👨‍⚕️ Doctors</a>
-
         <a href="book.html">📅 Book Appointment</a>
-
         <a href="appointments.html">📋 My Appointments</a>
-
         <a href="feedback.html">⭐ Feedback</a>
-
-        <a href="../index.html"
-           onclick="logout()">
-            🚪 Logout
-        </a>
-
+        <a href="../index.html" onclick="logout()">🚪 Logout</a>
     </aside>
-
 
     <main class="main-content">
 
-        <div class="form-container"
-             style="margin:0;max-width:700px;">
+        <div class="form-container" style="margin:0; max-width:700px;">
 
-            <h2>Book Appointment</h2>
+            <h2>Book an Appointment</h2>
 
-
-            <div class="form-group">
-
-                <label>Select Doctor</label>
-
-                <select id="doctor">
-
-                    <option value="">
-                        -- Select Doctor --
-                    </option>
-
-                    <option>
-                        Dr. Rajesh Kumar - Cardiologist
-                    </option>
-
-                    <option>
-                        Dr. Priya Sharma - General Physician
-                    </option>
-
-                    <option>
-                        Dr. Arjun Rao - Dermatologist
-                    </option>
-
-                </select>
-
+            <div class="selected-doctor">
+                <h3>Selected Doctor</h3>
+                <p id="doctorDetails">Loading doctor details...</p>
+                <a href="doctors.html">Choose another doctor</a>
             </div>
 
+            <form id="bookingForm">
 
-            <div class="form-group">
+                <div class="form-group">
+                    <label for="date">Appointment Date</label>
+                    <input type="date" id="date" required>
+                </div>
 
-                <label>Appointment Date</label>
+                <div class="form-group">
+                    <label for="time">Appointment Time</label>
+                    <input type="time" id="time" required>
+                </div>
 
-                <input
-                    type="date"
-                    id="date">
+                <div class="form-group">
+                    <label for="reason">Reason for Appointment</label>
+                    <textarea
+                        id="reason"
+                        required
+                        minlength="5"
+                        maxlength="500"
+                        placeholder="Describe the reason for your visit"
+                    ></textarea>
+                </div>
 
-            </div>
+                <button type="submit" class="btn">Submit Appointment</button>
 
+                <p id="message" role="status" aria-live="polite"></p>
 
-            <div class="form-group">
-
-                <label>Appointment Time</label>
-
-                <input
-                    type="time"
-                    id="time">
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label>Reason for Visit</label>
-
-                <textarea
-                    id="reason"
-                    placeholder="Enter reason for appointment"></textarea>
-
-            </div>
-
-
-            <button
-                class="btn"
-                onclick="bookAppointment()">
-
-                Book Appointment
-
-            </button>
+            </form>
 
         </div>
 
@@ -120,11 +87,128 @@
 
 </div>
 
-
 <script src="../js/auth.js"></script>
 
-<script src="../js/user.js"></script>
+<script>
+    let loggedInUser = null;
+    let selectedDoctor = null;
+
+    try {
+        loggedInUser = JSON.parse(
+            localStorage.getItem("loggedInUser") || "null"
+        );
+
+        selectedDoctor = JSON.parse(
+            localStorage.getItem("selectedDoctor") || "null"
+        );
+    } catch (error) {
+        loggedInUser = null;
+        selectedDoctor = null;
+    }
+
+    if (!loggedInUser || loggedInUser.role !== "user") {
+        alert("Please log in as a user first.");
+        window.location.href = "../login.html";
+    }
+
+    if (!selectedDoctor || !selectedDoctor.name) {
+        document.getElementById("doctorDetails").textContent =
+            "No doctor selected. Please choose a doctor first.";
+
+        document.getElementById("bookingForm").hidden = true;
+    } else {
+        document.getElementById("doctorDetails").textContent =
+            selectedDoctor.name + " — " +
+            (selectedDoctor.specialization || "General");
+
+        document.getElementById("bookingForm").hidden = false;
+    }
+
+    const dateInput = document.getElementById("date");
+
+    const today = new Date();
+    const localToday = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0")
+    ].join("-");
+
+    dateInput.min = localToday;
+
+    document.getElementById("bookingForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const message = document.getElementById("message");
+
+        if (!loggedInUser || !selectedDoctor || !selectedDoctor.name) {
+            message.className = "error-message";
+            message.textContent = "Please log in and select a doctor.";
+            return;
+        }
+
+        const date = dateInput.value;
+        const time = document.getElementById("time").value;
+        const reason = document.getElementById("reason").value.trim();
+
+        if (date < localToday) {
+            message.className = "error-message";
+            message.textContent = "Please select today or a future date.";
+            return;
+        }
+
+        if (!time || reason.length < 5) {
+            message.className = "error-message";
+            message.textContent = "Please complete all fields correctly.";
+            return;
+        }
+
+        let appointments = [];
+
+        try {
+            appointments = JSON.parse(
+                localStorage.getItem("healthcareAppointments") || "[]"
+            );
+
+            if (!Array.isArray(appointments)) {
+                appointments = [];
+            }
+        } catch (error) {
+            message.className = "error-message";
+            message.textContent = "Unable to load appointments.";
+            return;
+        }
+
+        const appointment = {
+            id: Date.now(),
+            patientName: loggedInUser.name || loggedInUser.username || "",
+            patientEmail: loggedInUser.email || "",
+            doctorName: selectedDoctor.name,
+            doctorId: selectedDoctor.id || null,
+            date: date,
+            time: time,
+            reason: reason,
+            status: "Pending",
+            createdAt: new Date().toLocaleString()
+        };
+
+        appointments.push(appointment);
+
+        localStorage.setItem(
+            "healthcareAppointments",
+            JSON.stringify(appointments)
+        );
+
+        message.className = "success-message";
+        message.textContent =
+            "Appointment request submitted successfully! Status: Pending.";
+
+        document.getElementById("bookingForm").reset();
+
+        setTimeout(function() {
+            window.location.href = "appointments.html";
+        }, 1200);
+    });
+</script>
 
 </body>
-
 </html>

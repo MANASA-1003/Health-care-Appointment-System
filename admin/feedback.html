@@ -1,86 +1,215 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Feedback | HealthCare+</title>
+    <link rel="stylesheet" href="../css/style.css">
 
-    <title>Customer Feedback</title>
+    <style>
+        .feedback-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
 
-    <link rel="stylesheet"
-          href="../css/style.css">
+        .feedback-header {
+            margin-bottom: 25px;
+        }
 
+        .feedback-header h1 {
+            color: #0d6efd;
+            margin-bottom: 8px;
+        }
+
+        .feedback-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-card h3 {
+            color: #555;
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            color: #0d6efd;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .feedback-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .feedback-controls input,
+        .feedback-controls select {
+            flex: 1;
+            min-width: 180px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .feedback-card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 18px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid #0d6efd;
+        }
+
+        .feedback-card h3 {
+            color: #0d6efd;
+            margin-bottom: 12px;
+        }
+
+        .feedback-card p {
+            margin: 9px 0;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .feedback-rating {
+            color: #f5a623;
+            font-size: 20px;
+            letter-spacing: 2px;
+        }
+
+        .feedback-message {
+            background: #f4f8fc;
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 12px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .delete-btn:hover {
+            background: #b02a37;
+        }
+
+        .clear-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .empty-message {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            color: #666;
+        }
+
+        @media (max-width: 600px) {
+            .feedback-card {
+                padding: 15px;
+            }
+        }
+    </style>
 </head>
 
-<body onload="loadAdminFeedback()">
+<body>
 
 <div class="dashboard">
 
+    <!-- Admin Sidebar -->
     <aside class="sidebar">
+        <h2>HealthCare+</h2>
 
-        <h2>Admin Panel</h2>
-
-        <a href="dashboard.html">
-            🏠 Dashboard
-        </a>
-
-        <a href="doctors.html">
-            👨‍⚕️ Manage Doctors
-        </a>
-
-        <a href="appointments.html">
-            📅 Appointments
-        </a>
-
-        <a href="feedback.html">
-            ⭐ Feedback
-        </a>
-
-        <a href="../index.html"
-           onclick="logout()">
-            🚪 Logout
-        </a>
-
+        <a href="dashboard.html">🏠 Dashboard</a>
+        <a href="doctors.html">👨‍⚕️ Manage Doctors</a>
+        <a href="appointments.html">📅 Appointments</a>
+        <a href="feedback.html">⭐ Feedback</a>
+        <a href="../index.html" onclick="logout()">🚪 Logout</a>
     </aside>
 
-
+    <!-- Main Content -->
     <main class="main-content">
 
-        <h1>User Feedback</h1>
+        <div class="feedback-container">
 
-        <p>
-            Feedback submitted by patients.
-        </p>
+            <div class="feedback-header">
+                <h1>Patient Feedback</h1>
+                <p>View and manage feedback submitted by patients.</p>
+            </div>
 
+            <!-- Statistics -->
+            <div class="feedback-stats">
 
-        <div class="table-container">
+                <div class="stat-card">
+                    <h3>Total Feedback</h3>
+                    <p id="totalFeedback">0</p>
+                </div>
 
-            <table>
+                <div class="stat-card">
+                    <h3>Average Rating</h3>
+                    <p id="averageRating">0.0 ⭐</p>
+                </div>
 
-                <thead>
+                <div class="stat-card">
+                    <h3>Five-Star Reviews</h3>
+                    <p id="fiveStarReviews">0</p>
+                </div>
 
-                    <tr>
+            </div>
 
-                        <th>Name</th>
+            <!-- Search and Filter -->
+            <div class="feedback-controls">
 
-                        <th>Email</th>
+                <input
+                    type="text"
+                    id="searchFeedback"
+                    placeholder="Search patient or doctor name..."
+                    oninput="displayFeedback()"
+                >
 
-                        <th>Rating</th>
+                <select id="ratingFilter" onchange="displayFeedback()">
+                    <option value="all">All Ratings</option>
+                    <option value="5">⭐⭐⭐⭐⭐ 5 Stars</option>
+                    <option value="4">⭐⭐⭐⭐ 4 Stars</option>
+                    <option value="3">⭐⭐⭐ 3 Stars</option>
+                    <option value="2">⭐⭐ 2 Stars</option>
+                    <option value="1">⭐ 1 Star</option>
+                </select>
 
-                        <th>Feedback</th>
+                <button class="clear-btn" onclick="clearAllFeedback()">
+                    Clear All Feedback
+                </button>
 
-                        <th>Date</th>
+            </div>
 
-                    </tr>
-
-                </thead>
-
-
-                <tbody id="feedbackList">
-
-                </tbody>
-
-            </table>
+            <!-- Feedback List -->
+            <div id="feedbackList"></div>
 
         </div>
 
@@ -88,11 +217,176 @@
 
 </div>
 
-
 <script src="../js/auth.js"></script>
 
-<script src="../js/admin.js"></script>
+<script>
+    const FEEDBACK_KEY = "healthcareFeedback";
+
+    function getFeedback() {
+        try {
+            const storedFeedback = JSON.parse(
+                localStorage.getItem(FEEDBACK_KEY) || "[]"
+            );
+
+            return Array.isArray(storedFeedback) ? storedFeedback : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function updateStatistics(feedback) {
+        const total = feedback.length;
+
+        const ratings = feedback
+            .map(item => Number(item.rating))
+            .filter(rating => Number.isFinite(rating) && rating >= 1 && rating <= 5);
+
+        const average = ratings.length
+            ? (ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length).toFixed(1)
+            : "0.0";
+
+        const fiveStarCount = ratings.filter(rating => rating === 5).length;
+
+        document.getElementById("totalFeedback").textContent = total;
+        document.getElementById("averageRating").textContent = average + " ⭐";
+        document.getElementById("fiveStarReviews").textContent = fiveStarCount;
+    }
+
+    function displayFeedback() {
+        const feedback = getFeedback();
+
+        updateStatistics(feedback);
+
+        const searchText = document
+            .getElementById("searchFeedback")
+            .value.trim()
+            .toLowerCase();
+
+        const selectedRating = document.getElementById("ratingFilter").value;
+
+        const filteredFeedback = feedback.filter(item => {
+            const patientName = String(item.patientName || item.user || "");
+            const doctorName = String(item.doctorName || "");
+            const message = String(item.message || "");
+
+            const matchesSearch =
+                patientName.toLowerCase().includes(searchText) ||
+                doctorName.toLowerCase().includes(searchText) ||
+                message.toLowerCase().includes(searchText);
+
+            const matchesRating =
+                selectedRating === "all" ||
+                Number(item.rating) === Number(selectedRating);
+
+            return matchesSearch && matchesRating;
+        });
+
+        const feedbackList = document.getElementById("feedbackList");
+        feedbackList.replaceChildren();
+
+        if (filteredFeedback.length === 0) {
+            const emptyMessage = document.createElement("div");
+            emptyMessage.className = "empty-message";
+            emptyMessage.textContent = feedback.length === 0
+                ? "No feedback has been submitted yet."
+                : "No feedback matches your search or rating filter.";
+
+            feedbackList.appendChild(emptyMessage);
+            return;
+        }
+
+        filteredFeedback.slice().reverse().forEach(item => {
+            const card = document.createElement("div");
+            card.className = "feedback-card";
+
+            const patientName = String(item.patientName || item.user || "Not provided");
+            const doctorName = String(item.doctorName || "Not provided");
+            const rating = Number(item.rating);
+            const validRating = Number.isFinite(rating) && rating >= 1 && rating <= 5
+                ? Math.floor(rating)
+                : 0;
+
+            const title = document.createElement("h3");
+            title.textContent = "Patient Feedback";
+
+            const patient = document.createElement("p");
+            patient.textContent = "👤 Patient Name: " + patientName;
+
+            const doctor = document.createElement("p");
+            doctor.textContent = "👨‍⚕️ Doctor Name: " + doctorName;
+
+            const ratingLine = document.createElement("p");
+            ratingLine.textContent = "Rating: ";
+
+            const stars = document.createElement("span");
+            stars.className = "feedback-rating";
+            stars.textContent = "★".repeat(validRating) + "☆".repeat(5 - validRating);
+
+            ratingLine.appendChild(stars);
+            ratingLine.appendChild(
+                document.createTextNode(validRating ? " (" + validRating + "/5)" : " (Not provided)")
+            );
+
+            const messageLabel = document.createElement("p");
+            messageLabel.textContent = "💬 Feedback Message:";
+
+            const message = document.createElement("div");
+            message.className = "feedback-message";
+            message.textContent = String(item.message || "No message provided.");
+
+            const date = document.createElement("p");
+            date.textContent = "📅 Date: " + String(item.date || "Not available");
+
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "delete-btn";
+            deleteButton.textContent = "Delete Feedback";
+            deleteButton.addEventListener("click", () => deleteFeedback(item.id));
+
+            card.append(
+                title,
+                patient,
+                doctor,
+                ratingLine,
+                messageLabel,
+                message,
+                date,
+                deleteButton
+            );
+
+            feedbackList.appendChild(card);
+        });
+    }
+
+    function deleteFeedback(id) {
+        if (!confirm("Are you sure you want to delete this feedback?")) {
+            return;
+        }
+
+        const feedback = getFeedback();
+        const updatedFeedback = feedback.filter(item => item.id !== id);
+
+        localStorage.setItem(FEEDBACK_KEY, JSON.stringify(updatedFeedback));
+        displayFeedback();
+    }
+
+    function clearAllFeedback() {
+        const feedback = getFeedback();
+
+        if (feedback.length === 0) {
+            alert("There is no feedback to clear.");
+            return;
+        }
+
+        if (!confirm("Are you sure you want to delete ALL patient feedback? This cannot be undone.")) {
+            return;
+        }
+
+        localStorage.setItem(FEEDBACK_KEY, JSON.stringify([]));
+        displayFeedback();
+    }
+
+    displayFeedback();
+</script>
 
 </body>
-
 </html>
